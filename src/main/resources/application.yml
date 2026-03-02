@@ -1,0 +1,64 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:mysql://192.168.13.11:3306/iot_ops?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Taipei
+    username: root
+    password: Admin@123
+  flyway:
+    enabled: false
+    fail-fast: false
+    retry-seconds: 10
+
+app:
+  security:
+    jwt-secret: "CHANGE_ME_TO_A_LONG_RANDOM_SECRET_AT_LEAST_32_CHARS"
+    jwt-ttl-seconds: 86400
+  mqtt:
+    enabled: true
+    broker-uri: "tcp://8.130.153.222:1883"
+    client-id: "cloud-ingest-01"
+    username: "admin"
+    password: "Admin@123"
+    subscribe-topics:
+      - "v1/+/+/up"     # v1/{productKey}/{deviceId}/up
+  device:
+    heartbeat-seconds: 60
+    offline-threshold-seconds: 130  # lastSeen > threshold -> offline
+  netty:
+    enabled: false
+    port: 9000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "health,info,metrics,prometheus"
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    default-enum-type-handler: org.apache.ibatis.type.EnumTypeHandler
+  global-config:
+    db-config:
+      id-type: auto
+
+
+# Netty MQTT client uses host/port (preferred)
+
+  mqtt:
+    broker-host: 127.0.0.1
+    broker-port: 1883
+    subscribe-topic-filter: v1/+/+/up
+
+  ingest:
+    batch-size: 500
+    flush-interval-ms: 200
+    heartbeat-touch-ms: 30000
+
+
+# 离线判定
+  offline:
+    threshold-seconds: 180
+    check-interval-ms: 60000
